@@ -2,6 +2,12 @@
 #include "text.h"
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+static char* stpcpy(char* dst, const char* src) {
+    while ((*dst++ = *src++) != '\0');
+    return dst - 1;
+}
+#endif
 
 #define LOG_LEVEL LOG_WARN
 #include "debug.h"
