@@ -109,7 +109,7 @@ EsmStep? esmStep({
   if (!answered) return (send: const [EsmMessage.myCall], then: EsmThen.toExchange);
   // Nothing to ask again for in S&P: the station is the one running, and
   // the operator's missing copy is theirs to ask for by hand.
-  if (!copied) return (send: const [], then: EsmThen.toExchange);
+  if (!copied) return (send: const [EsmMessage.myCall], then: EsmThen.toExchange);
   return (send: const [EsmMessage.exchange], then: EsmThen.log);
 }
 
