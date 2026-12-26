@@ -1,0 +1,47 @@
+name: Build Windows App
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: extensions/package-lock.json
+
+      - name: Set up mise (Flutter toolchain)
+        uses: jdx/mise-action@v2
+
+      - name: Build TypeScript extensions
+        shell: bash
+        run: |
+          cd extensions
+          npm ci
+          npm run build
+
+      - name: Generate blank secrets.dart
+        shell: bash
+        run: |
+          cp app/lib/config/secrets.dart.example app/lib/config/secrets.dart
+
+      - name: Build Windows executable
+        shell: bash
+        run: |
+          cd app
+          sha=$(git rev-parse --short HEAD)
+          flutter pub get
+          flutter build windows --release --no-tree-shake-icons --dart-define=HALO_GIT_SHA="$sha"
+
+      - name: Upload Windows build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ham2k-halo-windows-custom
+          path: app/build/windows/x64/runner/Release/
