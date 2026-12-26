@@ -17,8 +17,12 @@ jobs:
           cache: npm
           cache-dependency-path: extensions/package-lock.json
 
-      - name: Set up mise (Flutter toolchain)
-        uses: jdx/mise-action@v2
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: 'stable'
+          cache: true
 
       - name: Build TypeScript extensions
         shell: bash
